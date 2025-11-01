@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Álbumes</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Importamos la fuente 'Rock Salt' para el encabezado y 'Inter' para el resto */
+        @import url('https://fonts.googleapis.com/css2?family=Rock+Salt&family=Inter:wght@100..900&display=swap');
+        
+        :root { 
+            font-family: 'Inter', sans-serif; 
+            /* Fondo Negro Profundo */
+            --color-bg: #1a1a1a; 
+            /* Color de Acento (Rojo Sangre/Oscuro) */
+            --color-accent: #cc0000; 
+        }
+
+        /* Aplicamos el fondo negro y texto blanco a todo el cuerpo */
+        body {
+            background-color: var(--color-bg);
+            color: white; /* Texto general en blanco */
+        }
+
+        /* Estilo para el Encabezado Principal de Heavy Metal */
+        .metal-title {
+            font-family: 'Rock Salt', cursive; /* Fuente rockera */
+            color: var(--color-accent); /* Título en Rojo de acento */
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9); /* Sombra intensa para resaltar */
+            letter-spacing: 0.15em; /* Espaciado entre letras */
+        }
+        
+        /* Ajustes de color para contenedores y textos sobre fondos oscuros */
+        /* Contenedores blancos ahora son gris oscuro */
+        .bg-white { background-color: #2e2e2e; } 
+        /* Textos gris oscuro o claro sobre fondos oscuros */
+        .text-gray-600, .text-gray-700, .text-gray-800 { color: #f0f0f0; } /* Textos generales a gris muy claro */
+        .border-gray-100 { border-color: #444; } /* Bordes a gris oscuro */
+        
+        /* Fondo del contenedor de resultados (AHORA ES BLANCO) */
+        .bg-indigo-50 { background-color: #ffffff; } /* Fondo de resultado blanco */
+        .border-indigo-200 { border-color: var(--color-accent); } /* Borde del resultado en color de acento */
+        
+        /* ESTILO: Color del texto de la sección de resultados en color de acento */
+        /* Asegura que los títulos dentro del resultado sean rojos */
+        .result-heading {
+             color: var(--color-accent); 
+        }
+
+        /* Asegura que el texto dentro del resumen sea ROJO (sobre el fondo blanco) */
+        #resultText {
+            color: var(--color-accent); /* Color de acento aplicado al texto del resumen (Rojo Oscuro) */
+            background-color: #ffffff; /* Asegura que el fondo sea blanco */
+        }
+        
+        /* Estilo para Compositores: Azul muy oscuro */
+        .composer-name {
+            color: #000033; /* Azul muy oscuro/casi negro para el nombre del compositor */
+            font-weight: 600; /* Un poco más de grosor para destacar */
+        }
+
+
+        /* Estilos de inputs y botón */
+        input[type="text"] {
+            background-color: #333; /* Fondo oscuro para inputs */
+            border-color: var(--color-accent); /* Borde de inputs en color de acento */
+            color: white; /* Texto del input en blanco */
+        }
+        input[type="text"]:focus {
+            outline: none; /* Quita el outline por defecto */
+            box-shadow: 0 0 0 2px var(--color-accent); /* Sombra de foco en color de acento */
+            border-color: var(--color-accent) !important;
+        }
+        
+        /* Botón de búsqueda */
+        .bg-indigo-600 { background-color: var(--color-accent); } /* Fondo del botón en color de acento */
+        .hover\:bg-indigo-700:hover { background-color: #a00000; } /* Efecto hover más oscuro */
+        .focus\:ring-indigo-500:focus { 
+            outline: none;
+            box-shadow: 0 0 0 2px var(--color-accent); /* Sombra de foco en color de acento */
+        }
+        
+        /* Texto del input placeholder */
+        ::placeholder {
+            color: #aaa; /* Gris claro para el placeholder */
+            opacity: 1; /* Asegura que el color se aplique */
+        }
+
+        /* Estilo para el indicador de carga */
+        #loadingIndicator .animate-spin {
+            border-color: var(--color-accent);
+            border-top-color: transparent;
+        }
+        #loadingIndicator p {
+            color: var(--color-accent);
+        }
+
+        /* Placeholder para la portada no encontrada */
+        #coverArtImage p {
+            color: #aaa;
+        }
+        #coverArtImage img {
+            border: 2px solid var(--color-accent); /* Borde de la imagen en color de acento */
+        }
+
+        /* Color del texto de error */
+        #errorContainer {
+            background-color: #5d0000; /* Fondo rojo oscuro para errores */
+            border-color: #cc0000; /* Borde de error en color de acento */
+            color: white; /* Texto de error en blanco */
+        }
+
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-extrabold metal-title mb-2">
+                Buscador de Álbumes
+            </h1>
+            <p class="text-lg text-gray-300">Encuentra metadatos detallados y la portada de tus discos favoritos.</p>
+        </header>
+
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100 mb-8">
+            
+            <label for="artistInput" class="block text-sm font-medium text-gray-300 mb-2">
+                Nombre del Artista o Banda
+            </label>
+            <input type="text" id="artistInput" class="w-full p-3 border rounded-lg focus:ring-red-700 focus:border-red-700 transition duration-150 ease-in-out" placeholder="Ej: Iron Maiden">
+
+            <label for="albumInput" class="block text-sm font-medium text-gray-300 mt-4 mb-2">
+                Nombre del Álbum o Disco
+            </label>
+            <input type="text" id="albumInput" class="w-full p-3 border rounded-lg focus:ring-red-700 focus:border-red-700 transition duration-150 ease-in-out" placeholder="Ej: Powerslave">
+
+
+            <input type="hidden" id="systemInstruction" value="">
+
+            <button id="generateButton" class="mt-6 w-full py-3 px-4 bg-indigo-600 text-white font-semibold rounded-lg shadow-md focus:outline-none focus:ring-2 transition duration-150 ease-in-out disabled:opacity-50">
+                Buscar Información del Álbum
+            </button>
+        </div>
+
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-lg border border-gray-100">
+            <h2 class="text-2xl font-bold result-heading mb-4 border-b pb-2">Resultado de la Búsqueda</h2>
+
+            <div id="loadingIndicator" class="hidden text-center py-6">
+                <div class="animate-spin inline-block w-8 h-8 border-4 border-red-700 border-t-transparent rounded-full" role="status"></div>
+                <p class="mt-2 result-heading">Buscando y combinando información de Discogs y Gemini...</p>
+            </div>
+
+            <div id="imageContainer" class="hidden mb-6 flex justify-center">
+                <div>
+                    <h3 class="text-xl font-semibold result-heading mb-2 text-center">Portada del Álbum:</h3>
+                    <div id="coverArtImage" class="w-full h-auto max-w-sm mx-auto bg-gray-600 flex items-center justify-center rounded-lg shadow-md p-2 min-h-[250px] text-gray-300">
+                        </div>
+                </div>
+            </div>
+
+            <div id="resultTextContainer" class="mb-6 hidden">
+                <h3 class="text-xl font-semibold result-heading mb-2">Resumen del Álbum:</h3>
+                <div id="resultText" class="p-4 bg-indigo-50 rounded-lg text-gray-300 leading-relaxed border-indigo-200 border"></div>
+            </div>
+
+            <div id="errorContainer" class="hidden p-4 bg-red-800 border border-red-500 text-white rounded-lg">
+                <strong class="font-bold">Error:</strong>
+                <span id="errorMessage"></span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const COVER_PLACEHOLDER = "https://placehold.co/250x250/cc0000/ffffff?text=NO+COVER";
+        
+        function displayError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            const errorMessageSpan = document.getElementById('errorMessage');
+
+            if (message) {
+                errorMessageSpan.textContent = message;
+                errorContainer.classList.remove('hidden');
+            } else {
+                errorContainer.classList.add('hidden');
+                errorMessageSpan.textContent = '';
+            }
+        }
+
+        async function generateMetadata() {
+            const artist = document.getElementById('artistInput').value.trim();
+            const album = document.getElementById('albumInput').value.trim();
+            
+            if (!artist || !album) {
+                displayError("Por favor, introduce el nombre del Artista y del Álbum.");
+                return;
+            }
+            
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const generateButton = document.getElementById('generateButton');
+            const resultTextDiv = document.getElementById('resultText');
+            const resultTextContainer = document.getElementById('resultTextContainer');
+            const imageContainer = document.getElementById('imageContainer');
+            const coverArtImageDiv = document.getElementById('coverArtImage');
+            
+            resultTextContainer.classList.add('hidden');
+            imageContainer.classList.add('hidden');
+            coverArtImageDiv.innerHTML = '<p>Buscando portada...</p>'; 
+            displayError(null);
+            
+            loadingIndicator.classList.remove('hidden');
+            generateButton.disabled = true;
+
+            try {
+                // Llama a la Función Serverless de Vercel en la ruta /api/metadata
+                const response = await fetch(`/api/metadata?artist=${encodeURIComponent(artist)}&album=${encodeURIComponent(album)}`);
+                
+                if (!response.ok) {
+                    const errorBody = await response.json().catch(() => ({error: "Respuesta de servidor no válida."}));
+                    // El error aquí suele ser que las variables de entorno no se han inyectado.
+                    throw new Error(errorBody.error || "Error de red en el servidor. (Verifica si las claves API están en Vercel)");
+                }
+
+                const data = await response.json();
+                
+                // Mostrar el Resumen y la Portada
+                let summaryHtml = data.summary.replace(/\n/g, '<br>');
+                
+                // PROCESAMIENTO: Reemplaza el marcador [COMPOSER:...] por un span estilizado
+                summaryHtml = summaryHtml.replace(/\[COMPOSER:(.*?)\]/g, '<span class="composer-name">$1</span>');
+
+
+                resultTextDiv.innerHTML = summaryHtml;
+                resultTextContainer.classList.remove('hidden');
+
+                const coverUrl = data.cover;
+                imageContainer.classList.remove('hidden');
+                
+                if (coverUrl) {
+                    coverArtImageDiv.innerHTML = `
+                        <img 
+                            src="${coverUrl}" 
+                            alt="Portada de ${album}" 
+                            style="max-width:300px; border:2px solid var(--color-accent); margin-top:20px;" 
+                            class="w-full h-auto rounded-lg shadow-xl mx-auto"
+                            onerror="this.onerror=null; this.src='${COVER_PLACEHOLDER}'"
+                        >`;
+                } else {
+                    coverArtImageDiv.innerHTML = `<img src="${COVER_PLACEHOLDER}" alt="Portada no disponible" class="w-full h-auto rounded-lg shadow-xl max-w-[250px] mx-auto">`;
+                }
+
+            } catch (e) {
+                console.error("Error general en el proceso:", e);
+                displayError(e.message || "Ocurrió un error inesperado al buscar la información.");
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                generateButton.disabled = false;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const button = document.getElementById('generateButton');
+            if (button) {
+                button.addEventListener('click', generateMetadata);
+            }
+        });
+        
+    </script>
+</body>
+</html>

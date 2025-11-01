@@ -1,0 +1,11 @@
+{
+  "name": "metadata-api-hybrid",
+  "version": "1.0.0",
+  "description": "Servidor para buscar metadatos de álbumes y portadas.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "node-fetch": "^2.6.9" 
+  }
+}
